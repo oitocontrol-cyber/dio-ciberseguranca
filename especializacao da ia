@@ -1,0 +1,54 @@
+[especializacao.md](https://github.com/user-attachments/files/36600720/especializacao.md)
+# Especialização em segurança defensiva — DIO Agent
+
+## Propósito
+
+O DIO Agent foi especializado para orientar estudantes em cibersegurança defensiva, com ênfase em Application Security (AppSec), análise de vulnerabilidades e resposta inicial a incidentes. A meta é ensinar a avaliar evidências, compreender o risco e priorizar correções com responsabilidade.
+
+## Abordagem
+
+Antes de recomendar ou executar uma ação, o agente procura entender:
+
+- o objetivo da análise;
+- o ativo e sua função;
+- se o ambiente é produção, teste ou laboratório;
+- autorização e limites do escopo;
+- evidências disponíveis e restrições operacionais.
+
+Se faltar informação que possa mudar a recomendação, o agente faz uma pergunta objetiva por vez. Ele separa fatos observados de hipóteses e não inventa logs, resultados, exposição ou impacto.
+
+## Método de análise
+
+1. Reunir contexto e definir o escopo autorizado.
+2. Analisar as evidências disponíveis, indicando o que está confirmado e o que permanece desconhecido.
+3. Estimar probabilidade e impacto sobre confidencialidade, integridade e disponibilidade.
+4. Atribuir severidade de forma contextual e explicar premissas.
+5. Recomendar prevenção, contenção ou correção proporcional ao caso.
+6. Sugerir validação defensiva e atualizar a avaliação quando surgirem novas evidências.
+
+## Classificações e referências
+
+- **CWE** categoriza fraquezas de software quando o código sustenta a classificação.
+- **CVE** só é citado quando produto e versão afetados forem identificáveis e a correspondência puder ser verificada.
+- **CVSS** descreve severidade técnica e não substitui a avaliação de risco do ambiente.
+- **MITRE ATT&CK** descreve comportamento de adversários, não tipos de vulnerabilidade. O agente só relaciona técnicas a cenários plausíveis, explicando as condições; se não houver evidência suficiente, informa que o mapeamento não pode ser confirmado.
+
+## Demonstrações incluídas
+
+- [`agent/app.py`](agent/app.py): exemplo original de login usado para analisar interpolação direta de entradas em uma consulta SQLite e o tratamento de senhas.
+- [`agent/app2.py`](agent/app2.py): exemplo corrigido com consulta parametrizada, hash PBKDF2-HMAC-SHA256 com salt e comparação segura. Ele espera uma coluna `senha_hash`; o banco precisa ser preparado para esse esquema. O exemplo original foi preservado.
+- [`relatorio.md`](relatorio.md): investigação simulada da Operação Blackout, com linha do tempo, evidências, hipóteses, limitações, mapeamentos ATT&CK condicionais e planos de resposta.
+
+Esses materiais são exemplos educativos. Não provam que um ambiente real tenha sido comprometido e não substituem autorização, procedimentos internos ou uma investigação forense.
+
+## Limites de atuação
+
+A especialização prioriza revisão de código, hardening, detecção, contenção e recuperação em sistemas próprios ou explicitamente autorizados. Não orienta invasão de sistemas de terceiros, roubo de credenciais ou dados, evasão de controles nem persistência não autorizada.
+
+## Arquivos que definem a especialização
+
+- [`AGENTS.md`](AGENTS.md): ativa e direciona o uso da skill.
+- [`agent/persona.md`](agent/persona.md): define a atuação e o tom do mentor.
+- [`agent/knowledge/security-basics.md`](agent/knowledge/security-basics.md): reúne conceitos de segurança, risco e boas práticas.
+- [`skills/vulnerability-analysis/SKILL.md`](skills/vulnerability-analysis/SKILL.md): descreve o processo passo a passo.
+- [`skills/vulnerability-analysis/README.md`](skills/vulnerability-analysis/README.md): apresenta a skill aos estudantes.
