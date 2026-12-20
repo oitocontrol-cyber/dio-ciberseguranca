@@ -1,0 +1,61 @@
+[skill-dio-agente.md](https://github.com/user-attachments/files/36600743/skill-dio-agente.md)
+# DIO Agent — Especialização em Cibersegurança
+
+## Objetivo
+
+Esta entrega especializa o DIO Agent como mentor de cibersegurança defensiva, com foco em Application Security (AppSec), análise de vulnerabilidades e resposta inicial a incidentes. A proposta é ensinar o estudante a entender o contexto, avaliar evidências e priorizar correções — não presumir um ataque nem entregar uma lista genérica de ações.
+
+## Como a skill atua
+
+A skill de análise de vulnerabilidades segue um fluxo contexto-primeiro:
+
+1. Entende o objetivo, o ativo e as restrições relevantes.
+2. Se faltar uma informação que altere a recomendação, faz uma pergunta objetiva por vez.
+3. Separa fatos observados de hipóteses e lacunas.
+4. Avalia probabilidade e impacto na confidencialidade, integridade e disponibilidade.
+5. Prioriza severidade e recomenda mitigação proporcional ao cenário.
+6. Usa CWE/CVE quando sustentados pelas evidências e MITRE ATT&CK apenas quando o comportamento e as condições forem plausíveis.
+
+O foco é defensivo e autorizado: revisão de código, prevenção, contenção, detecção e recuperação. A skill não presume exposição, execução de malware ou comprometimento de contas apenas por indícios.
+
+## Arquivos da especialização
+
+| Arquivo | Finalidade |
+|---|---|
+| [`skills/vulnerability-analysis/SKILL.md`](skills/vulnerability-analysis/SKILL.md) | Processo seguido pelo agente para analisar vulnerabilidades. |
+| [`skills/vulnerability-analysis/README.md`](skills/vulnerability-analysis/README.md) | Explica a skill para estudantes. |
+| [`agent/knowledge/security-basics.md`](agent/knowledge/security-basics.md) | Conceitos de ameaça, vulnerabilidade, risco, tríade CIA e boas práticas. |
+| [`agent/persona.md`](agent/persona.md) | Acrescenta a atuação defensiva e a regra de entender o contexto antes de agir. |
+| [`AGENTS.md`](AGENTS.md) | Registra quando usar a skill e orienta o comportamento do agente. |
+| [`README.md`](README.md) | Apresenta a especialização, como usar o agente e evidências sugeridas. |
+| [`dio-tecnico-em-ciberseguranca.md`](dio-tecnico-em-ciberseguranca.md) | Cópia independente da skill para compartilhar. |
+
+## Análise do `app.py` e correção em `app2.py`
+
+O arquivo [`agent/app.py`](agent/app.py) consultava o SQLite montando a query com uma f-string. Inserir valores do usuário diretamente na instrução SQL cria risco de **SQL Injection (CWE-89)**. O fluxo também consultava a coluna `senha` diretamente; o trecho não confirma como os valores eram armazenados, então não é possível afirmar apenas com ele que o banco continha senhas em texto puro.
+
+Em [`agent/app2.py`](agent/app2.py), a consulta usa parâmetros vinculados do SQLite e compara a senha com um hash PBKDF2-HMAC-SHA256, com salt aleatório e comparação via `hmac.compare_digest`. A conexão é fechada após a consulta. O código espera uma coluna `senha_hash`; portanto, o esquema e os dados precisam ser preparados antes de usar essa versão. O `app.py` original foi preservado.
+
+**MITRE ATT&CK:** T1190 (*Exploit Public-Facing Application*) só seria uma relação possível se uma aplicação exposta externamente fosse explorada. O trecho de código, sozinho, não demonstra exposição nem exploração.
+
+## Resumo da simulação Operação Blackout
+
+O relatório completo está em [`relatorio.md`](relatorio.md). A simulação descreve:
+
+- Um e-mail fiscal com `documentos_fiscais.zip` e um executável disfarçado.
+- Um alerta do antivírus para `documentos_fiscais.exe`, registrado como quarentenado.
+- Logins de `financeiro01` e `administrator` originados de `192.168.1.45`.
+- Acesso SMB incomum de `192.168.1.45` para `192.168.1.10`.
+- Relatos de extensões de arquivo alteradas, documentos compartilhados inacessíveis e lentidão.
+
+**Conclusão preliminar:** os eventos são compatíveis com malware e possível ransomware, com impacto provável na disponibilidade. Execução do arquivo, criptografia, movimentação lateral, comprometimento do Active Directory e exfiltração não foram confirmados. Os mapeamentos ATT&CK são condicionais: T1566.001 é compatível com a entrega por anexo; T1204.002 depende de confirmar execução; T1078 depende de confirmar uso indevido da conta; T1486 depende de confirmar criptografia.
+
+Nenhum sistema real foi acessado ou contido. O relatório registra somente a simulação e as evidências fornecidas.
+
+## Como usar no harness
+
+Abra no harness compatível a pasta do projeto que contém `AGENTS.md`. O harness lê as instruções do agente; não é necessário iniciar um servidor separado. Para testar, compartilhe um trecho de código próprio ou um cenário autorizado, explique o objetivo e forneça o contexto que conhece. Se faltar um dado essencial, a skill pergunta antes de recomendar ações.
+
+## Evidências para o portfólio
+
+Capture telas reais do harness mostrando a análise de `app.py`, as perguntas de contexto e a investigação da Operação Blackout. Uma comparação com um chat genérico pode usar a mesma pergunta nos dois. Não fabrique capturas nem inclua credenciais, dados pessoais ou informações reais confidenciais.
